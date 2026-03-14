@@ -1,0 +1,206 @@
+# Simple workflow for deploying static content to GitHub Pages
+name: Deploy static content to Pages
+
+on:
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ["main"]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # Single deploy job since we're just deploying
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Upload entire repository
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+body{
+
+font-family:Arial;
+background:#f4f4f4;
+margin:0;
+text-align:center;
+
+}
+
+header{
+
+background:#222;
+color:white;
+padding:15px;
+
+}
+
+nav button{
+
+margin:5px;
+padding:10px;
+
+}
+
+.page{
+
+padding:30px;
+
+}
+
+.hidden{
+
+display:none;
+
+}
+
+.templates{
+
+display:flex;
+justify-content:center;
+gap:20px;
+flex-wrap:wrap;
+
+}
+
+.template{
+
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px #ccc;
+
+}
+
+input,textarea,select{
+
+display:block;
+margin:10px auto;
+padding:10px;
+width:250px;
+
+}
+
+.pay-number{
+
+background:white;
+padding:20px;
+border-radius:10px;
+
+}
+let selectedTemplate=null
+let paid=false
+let downloaded=false
+
+function showPage(id){
+
+document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"))
+
+document.getElementById(id).classList.remove("hidden")
+
+}
+
+function selectTemplate(t){
+
+selectedTemplate=t
+
+alert("تم اختيار القالب")
+
+showPage("create")
+
+}
+
+function saveCV(){
+
+localStorage.setItem("name",document.getElementById("name").value)
+
+alert("تم حفظ البيانات")
+
+showPage("payment")
+
+}
+
+function copyNumber(){
+
+navigator.clipboard.writeText("48552753")
+
+alert("تم النسخ")
+
+}
+
+function verifyPayment(){
+
+let trs=document.getElementById("trs").value
+
+if(trs.length<10){
+
+document.getElementById("paymsg").innerText="Trs ID غير صحيح"
+
+return
+
+}
+
+paid=true
+
+document.getElementById("paymsg").innerText="تم التحقق بنجاح"
+
+showPage("download")
+
+}
+
+function downloadPDF(){
+
+if(downloaded){
+
+alert("تم التحميل مسبقا")
+
+return
+
+}
+
+if(!paid){
+
+alert("يجب الدفع")
+
+return
+
+}
+
+const {jsPDF}=window.jspdf
+
+let pdf=new jsPDF()
+
+let name=localStorage.getItem("name")
+
+pdf.text("CV",10,10)
+
+pdf.text("Name: "+name,10,20)
+
+pdf.save("cv.pdf")
+
+downloaded=true
+
+}
